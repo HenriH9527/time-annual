@@ -1,11 +1,8 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, AnimatePresence, useMotionValue } from "framer-motion";
+import { useMotionValue, motion, AnimatePresence } from "framer-motion";
 import { useTimelineStore } from "@/lib/store";
-import { cn } from "@/lib/utils";
-
-// ─── Data ─────────────────────────────────────────────────────────────────────
+import { YearRing3D } from "@/components/year-ring-3d";
 
 interface SlideItem {
   id: string;
@@ -87,70 +84,107 @@ function getDataForYear(year: number): SlideItem[] {
   }));
 }
 
-// ─── Memory Card ──────────────────────────────────────────────────────────────
+// ─── Memory Card ─────────────────────────────────────────────────────────────
 
 function MemoryCard({ item, index }: { item: SlideItem; index: number }) {
   const num = String(index + 1).padStart(2, "0");
   return (
     <motion.article
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 22 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{
-        delay: index * 0.07,
-        duration: 0.55,
-        ease: [0.22, 1, 0.36, 1],
+      transition={{ delay: index * 0.065, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      whileHover={{ x: 4 }}
+      className="shrink-0 w-72 sm:w-80 flex flex-col cursor-default"
+      style={{
+        borderLeft: "1.5px solid var(--ember)",
+        paddingLeft: 20,
+        paddingTop: 4,
+        paddingBottom: 14,
+        transition: "border-color 0.25s ease",
       }}
-      className={cn(
-        "shrink-0 w-72 sm:w-80 flex flex-col cursor-pointer select-none group/card",
-        "border-l-2 border-border hover:border-primary pl-5 py-1",
-        "transition-all duration-300 hover:pl-6"
-      )}
+      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.borderLeftColor = "var(--gold)"; }}
+      onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.borderLeftColor = "var(--ember)"; }}
     >
-      {/* Sequence + Category */}
+      {/* Header row */}
       <div className="flex items-center gap-2.5 mb-3">
-        <span className="font-mono text-xs text-primary/70 tracking-widest">
+        <span
+          style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: 11,
+            color: "var(--gold)",
+            letterSpacing: "0.1em",
+            opacity: 0.8,
+          }}
+        >
           {num}
         </span>
-        <span className="h-px flex-1 bg-border/60" />
-        <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground font-mono">
+        <div className="flex-1 h-px" style={{ background: "var(--ember)" }} />
+        <span
+          style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: 9,
+            letterSpacing: "0.18em",
+            textTransform: "uppercase",
+            color: "var(--fog)",
+          }}
+        >
           {item.category}
         </span>
       </div>
 
       {/* Title */}
-      <h3 className="font-playfair text-lg font-semibold text-foreground leading-snug mb-2.5 group-hover/card:text-primary transition-colors duration-200">
+      <h3
+        className="mb-2.5 leading-snug"
+        style={{
+          fontFamily: "var(--font-display)",
+          fontSize: 17,
+          fontWeight: 600,
+          color: "var(--bone)",
+          letterSpacing: "-0.02em",
+        }}
+      >
         {item.title}
       </h3>
 
       {/* Description */}
-      <p className="text-sm text-muted-foreground leading-relaxed line-clamp-4">
+      <p
+        style={{
+          fontFamily: "var(--font-sans)",
+          fontSize: 13,
+          lineHeight: 1.7,
+          color: "var(--smoke)",
+          display: "-webkit-box",
+          WebkitLineClamp: 4,
+          WebkitBoxOrient: "vertical",
+          overflow: "hidden",
+        }}
+      >
         {item.description}
       </p>
     </motion.article>
   );
 }
 
-// ─── Card Rail (horizontal scroll) ───────────────────────────────────────────
+// ─── Card Rail ───────────────────────────────────────────────────────────────
 
 function CardRail({ items }: { items: SlideItem[] }) {
   const x = useMotionValue(0);
-  const CARD_W = 336; // w-80 + gap-6
+  const CARD_W = 344;
 
   return (
     <div className="relative overflow-hidden touch-none">
       {/* Right fade */}
-      <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
-
+      <div
+        className="absolute right-0 top-0 bottom-0 w-24 z-10 pointer-events-none"
+        style={{ background: "linear-gradient(to left, var(--void), transparent)" }}
+      />
       <motion.div
-        className="flex gap-6 pr-20"
+        className="flex gap-6 pr-24"
         style={{ x }}
         drag="x"
-        dragConstraints={{
-          left: -(Math.max(0, items.length - 1)) * CARD_W,
-          right: 0,
-        }}
-        dragElastic={0.12}
-        dragTransition={{ power: 0.18, timeConstant: 260 }}
+        dragConstraints={{ left: -(Math.max(0, items.length - 1)) * CARD_W, right: 0 }}
+        dragElastic={0.10}
+        dragTransition={{ power: 0.16, timeConstant: 240 }}
       >
         {items.map((item, i) => (
           <MemoryCard key={item.id} item={item} index={i} />
@@ -160,7 +194,7 @@ function CardRail({ items }: { items: SlideItem[] }) {
   );
 }
 
-// ─── YearSlideshow ────────────────────────────────────────────────────────────
+// ─── YearSlideshow ───────────────────────────────────────────────────────────
 
 export function YearSlideshow() {
   const { activeYear } = useTimelineStore();
@@ -171,51 +205,88 @@ export function YearSlideshow() {
       <AnimatePresence mode="wait">
         <motion.div
           key={activeYear}
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.32, ease: [0.25, 0.46, 0.45, 0.94] }}
-          className="flex gap-12 lg:gap-16 items-start"
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+          className="flex gap-10 lg:gap-16 items-start"
         >
-          {/* ── LEFT: Year HERO ──────────────────────────────────────────── */}
-          <div className="hidden lg:flex flex-col shrink-0 w-44 xl:w-52 pt-1">
-            {/* Giant year */}
-            <div className="font-playfair font-black leading-none text-[5.5rem] xl:text-[6.5rem] text-foreground tracking-tighter">
-              {activeYear}
+          {/* ── LEFT: 3D Ring + meta ── */}
+          <div className="hidden lg:flex flex-col items-center shrink-0 gap-6" style={{ width: 300 }}>
+            {/* 3D Ring */}
+            <div className="scene">
+              <div className="anim-float">
+                <YearRing3D year={activeYear} />
+              </div>
             </div>
 
-            {/* Separator */}
-            <div className="w-8 h-px bg-primary mt-4 mb-4" />
-
-            {/* Meta */}
-            <div className="space-y-1">
-              <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground font-mono">
+            {/* Meta row */}
+            <div className="flex flex-col items-center gap-1.5">
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 9,
+                  letterSpacing: "0.22em",
+                  textTransform: "uppercase",
+                  color: "var(--fog)",
+                }}
+              >
                 回忆博物馆
-              </p>
-              <p className="text-sm text-foreground/70">
+              </span>
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 11,
+                  color: "var(--smoke)",
+                  letterSpacing: "0.08em",
+                }}
+              >
                 {slides.length} 个故事
-              </p>
-            </div>
-
-            {/* Vertical story count ticks */}
-            <div className="flex gap-1 mt-6">
-              {slides.map((_, i) => (
-                <div
-                  key={i}
-                  className="h-1.5 flex-1 rounded-full bg-primary/20 first:bg-primary"
-                />
-              ))}
+              </span>
+              {/* Story count ticks */}
+              <div className="flex gap-1 mt-1">
+                {slides.map((_, i) => (
+                  <div
+                    key={i}
+                    style={{
+                      height: 3,
+                      width: i === 0 ? 20 : 8,
+                      borderRadius: 99,
+                      background: i === 0 ? "var(--gold)" : "var(--ember)",
+                      transition: "width 0.3s ease",
+                    }}
+                  />
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* ── RIGHT: Memory Cards ──────────────────────────────────────── */}
+          {/* ── RIGHT: Cards ── */}
           <div className="flex-1 min-w-0 space-y-5">
-            {/* Mobile only: compact header */}
-            <div className="lg:hidden flex items-baseline gap-3 mb-6">
-              <span className="font-playfair font-black text-4xl text-foreground">
-                {activeYear}
-              </span>
-              <span className="text-sm text-muted-foreground">{slides.length} 个故事</span>
+            {/* Mobile header */}
+            <div className="lg:hidden flex items-center gap-4 mb-5">
+              <div className="scene" style={{ width: 120, height: 120 }}>
+                <div className="anim-float" style={{ transform: "scale(0.43)", transformOrigin: "top left" }}>
+                  <YearRing3D year={activeYear} />
+                </div>
+              </div>
+              <div>
+                <div
+                  style={{
+                    fontFamily: "var(--font-display)",
+                    fontSize: 48,
+                    fontWeight: 700,
+                    letterSpacing: "-0.04em",
+                    lineHeight: 1,
+                    color: "var(--bone)",
+                  }}
+                >
+                  {activeYear}
+                </div>
+                <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--smoke)", marginTop: 4 }}>
+                  {slides.length} 个故事
+                </div>
+              </div>
             </div>
 
             <CardRail items={slides} />
@@ -225,3 +296,4 @@ export function YearSlideshow() {
     </div>
   );
 }
+ 

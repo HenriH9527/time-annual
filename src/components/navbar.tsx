@@ -2,179 +2,158 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X, User, Settings } from "lucide-react";
 import { useTheme } from "next-themes";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-  DropdownMenuPortal,
-} from "@/components/ui/dropdown-menu";
+import { Menu, X } from "lucide-react";
 
 export function Navbar() {
   const { setTheme } = useTheme();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const navLinks = [
-    { name: "回忆博物馆", href: "#museum" },
-    { name: "树洞留言板", href: "#treehole" },
-    { name: "会客厅", href: "#lounge" },
+    { label: "回忆博物馆", href: "#museum" },
+    { label: "树洞留言板", href: "#treehole" },
+    { label: "会客厅",     href: "#lounge"   },
   ];
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "bg-background/80 backdrop-blur-md shadow-sm border-b border-border/50 py-3"
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+        scrolled
+          ? "border-b border-[var(--ember)] bg-[rgba(5,5,7,0.88)] backdrop-blur-xl py-3"
           : "bg-transparent py-5"
       }`}
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Logo Section */}
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="relative w-10 h-10 rounded-full border border-primary/30 flex items-center justify-center transition-transform duration-500 group-hover:rotate-45 group-hover:border-primary shrink-0 overflow-hidden">
-                {/* Custom Inline SVG for "Time Annual" Tree Rings */}
-                <svg
-                  viewBox="0 0 100 100"
-                  fill="none"
-                  className="w-full h-full text-primary"
-                  strokeWidth="1.5"
-                  stroke="currentColor"
-                >
-                  <circle cx="50" cy="50" r="42" className="opacity-20" />
-                  <circle cx="50" cy="50" r="32" className="opacity-40" />
-                  <circle cx="50" cy="50" r="22" strokeDasharray="4 4" className="animate-[spin_20s_linear_infinite]" />
-                  <circle cx="50" cy="50" r="10" fill="currentColor" className="opacity-80" />
-                  <line x1="50" y1="50" x2="50" y2="28" strokeWidth="2" strokeLinecap="round" className="origin-center animate-[spin_60s_linear_infinite]" />
-                </svg>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-playfair text-xl font-semibold leading-tight tracking-wide text-foreground">
-                  Time Annual
-                </span>
-                <span className="text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground font-medium">
-                  时间年轮
-                </span>
-              </div>
-            </Link>
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between">
+
+        {/* ── Logo ── */}
+        <Link href="/" className="flex items-center gap-3 group">
+          {/* Tree-ring mark */}
+          <div className="relative w-9 h-9 shrink-0">
+            <svg viewBox="0 0 100 100" fill="none" className="w-full h-full">
+              <circle cx="50" cy="50" r="44" stroke="rgba(232,160,69,0.18)" strokeWidth="1.5" />
+              <circle cx="50" cy="50" r="33" stroke="rgba(232,160,69,0.30)" strokeWidth="1.5" />
+              <circle
+                cx="50" cy="50" r="21"
+                stroke="rgba(232,160,69,0.55)" strokeWidth="1.5"
+                strokeDasharray="5 3"
+                className="origin-center"
+                style={{ animation: "spin 22s linear infinite", transformBox: "fill-box", transformOrigin: "center" }}
+              />
+              <circle cx="50" cy="50" r="8" fill="rgba(232,160,69,0.85)" />
+              <line
+                x1="50" y1="50" x2="50" y2="24"
+                stroke="rgba(232,160,69,0.9)" strokeWidth="2" strokeLinecap="round"
+                style={{ animation: "spin 60s linear infinite", transformBox: "fill-box", transformOrigin: "50px 50px" }}
+              />
+            </svg>
           </div>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors relative group py-2"
-              >
-                {link.name}
-                <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-primary transition-all duration-300 ease-out group-hover:w-full opacity-0 group-hover:opacity-100"></span>
-              </Link>
-            ))}
-          </nav>
-
-          {/* User Operations Setup */}
-          <div className="hidden md:flex items-center gap-4">
-            <button className="p-2 text-foreground/70 hover:text-primary transition-colors rounded-full hover:bg-muted">
-              <Settings size={18} />
-            </button>
-            <div className="h-4 w-px bg-border"></div>
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2 p-1 pr-3 rounded-full border border-border bg-background hover:bg-muted hover:border-primary/30 transition-all shadow-sm cursor-pointer group outline-none">
-                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary/20 transition-colors">
-                  <User size={16} />
-                </div>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>主题设置</DropdownMenuSubTrigger>
-                  <DropdownMenuPortal>
-                    <DropdownMenuSubContent>
-                      <DropdownMenuItem onClick={() => setTheme("light")}>
-                        浅色
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setTheme("dark")}>
-                        深色
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setTheme("system")}>
-                        跟随系统
-                      </DropdownMenuItem>
-                    </DropdownMenuSubContent>
-                  </DropdownMenuPortal>
-                </DropdownMenuSub>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  登陆
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  登出
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 text-foreground hover:text-primary transition-colors"
-              aria-expanded={mobileMenuOpen}
-              aria-label="Toggle navigation menu"
+          <div className="flex flex-col leading-none">
+            <span
+              className="font-display text-[1.05rem] font-semibold tracking-tight"
+              style={{ color: "var(--bone)", fontFamily: "var(--font-display)" }}
             >
-              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
+              Time Annual
+            </span>
+            <span
+              className="font-label mt-0.5"
+              style={{ fontSize: 9 }}
+            >
+              时间年轮
+            </span>
           </div>
+        </Link>
+
+        {/* ── Desktop nav ── */}
+        <nav className="hidden md:flex items-center gap-8">
+          {navLinks.map((l) => (
+            <Link
+              key={l.label}
+              href={l.href}
+              className="relative text-[13px] tracking-wide transition-colors duration-200 group"
+              style={{ color: "var(--smoke)", fontFamily: "var(--font-sans)" }}
+            >
+              <span className="group-hover:text-[var(--bone)] transition-colors duration-200">{l.label}</span>
+              <span
+                className="absolute -bottom-0.5 left-0 h-px bg-[var(--gold)] transition-all duration-300 w-0 group-hover:w-full"
+              />
+            </Link>
+          ))}
+        </nav>
+
+        {/* ── Right controls ── */}
+        <div className="hidden md:flex items-center gap-4">
+          {/* Theme toggle */}
+          <button
+            onClick={() => setTheme("light")}
+            className="font-label text-[var(--fog)] hover:text-[var(--gold)] transition-colors duration-200"
+            style={{ fontSize: 9 }}
+            title="切换主题"
+          >
+            LIGHT
+          </button>
+          <div className="w-px h-3 bg-[var(--ember)]" />
+          <button
+            onClick={() => setTheme("dark")}
+            className="font-label text-[var(--fog)] hover:text-[var(--gold)] transition-colors duration-200"
+            style={{ fontSize: 9 }}
+            title="切换主题"
+          >
+            DARK
+          </button>
+
+          <div className="w-px h-3 bg-[var(--ember)]" />
+
+          {/* CTA */}
+          <button
+            className="glass-gold px-4 py-1.5 text-[11px] tracking-[0.12em] uppercase transition-opacity duration-200 hover:opacity-80"
+            style={{
+              color: "var(--gold)",
+              fontFamily: "var(--font-mono)",
+              borderRadius: 2,
+            }}
+          >
+            登录
+          </button>
         </div>
+
+        {/* ── Mobile burger ── */}
+        <button
+          className="md:hidden p-2 text-[var(--smoke)] hover:text-[var(--bone)] transition-colors"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label="menu"
+        >
+          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </div>
 
-      {/* Mobile Menu Overlay */}
+      {/* ── Mobile drawer ── */}
       <div
-        className={`md:hidden absolute top-full left-0 right-0 bg-background border-b border-border shadow-lg transition-all duration-300 ease-in-out overflow-hidden ${
-          mobileMenuOpen ? "max-h-80 opacity-100" : "max-h-0 opacity-0"
+        className={`md:hidden overflow-hidden transition-all duration-400 ${
+          mobileOpen ? "max-h-60 border-b border-[var(--ember)]" : "max-h-0"
         }`}
+        style={{ background: "rgba(5,5,7,0.96)", backdropFilter: "blur(20px)" }}
       >
-        <div className="px-4 pt-2 pb-6 flex flex-col gap-4">
-          <nav className="flex flex-col gap-2">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-3 text-base font-medium text-foreground hover:bg-muted hover:text-primary rounded-lg transition-colors"
-              >
-                {link.name}
-              </Link>
-            ))}
-          </nav>
-          <div className="h-px w-full bg-border my-2"></div>
-          <div className="flex items-center justify-between px-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                <User size={18} />
-              </div>
-              <span className="font-medium">User Profile</span>
-            </div>
-            <button className="p-3 text-foreground/70 hover:text-primary transition-colors rounded-full hover:bg-muted">
-              <Settings size={20} />
-            </button>
-          </div>
-        </div>
+        <nav className="flex flex-col gap-1 px-6 py-4">
+          {navLinks.map((l) => (
+            <Link
+              key={l.label}
+              href={l.href}
+              onClick={() => setMobileOpen(false)}
+              className="py-3 text-[14px] border-b border-[var(--ember)] last:border-0 transition-colors duration-200"
+              style={{ color: "var(--smoke)", fontFamily: "var(--font-sans)" }}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </header>
   );

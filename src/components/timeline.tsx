@@ -1,131 +1,142 @@
 "use client";
 
 import { useRef, useEffect } from "react";
-import { cn } from "@/lib/utils";
 import { motion, useMotionValue, animate } from "framer-motion";
+import { cn } from "@/lib/utils";
 import { useTimelineStore } from "@/lib/store";
 
 const START_YEAR = 1990;
-const END_YEAR = 2026;
-const YEARS = Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, i) => START_YEAR + i);
-const ITEM_WIDTH = 120;
+const END_YEAR   = 2026;
+const YEARS      = Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, i) => START_YEAR + i);
+const ITEM_W     = 108;
 
 export function Timeline() {
   const { activeYear, setActiveYear } = useTimelineStore();
   const containerRef = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
 
+  // Snap to current year on mount
   useEffect(() => {
-    const targetX = -(END_YEAR - START_YEAR) * ITEM_WIDTH;
-    x.set(targetX);
+    x.set(-(END_YEAR - START_YEAR) * ITEM_W);
   }, []);
 
+  // Derive active year from scroll position
   useEffect(() => {
-    const unsubscribe = x.on("change", (latestX) => {
-      const itemIndex = Math.round(-latestX / ITEM_WIDTH);
-      const clampedIndex = Math.max(0, Math.min(YEARS.length - 1, itemIndex));
-      const derivedYear = YEARS[clampedIndex];
-      if (derivedYear !== activeYear) {
-        setActiveYear(derivedYear);
-      }
+    const unsub = x.on("change", (val) => {
+      const idx     = Math.round(-val / ITEM_W);
+      const clamped = Math.max(0, Math.min(YEARS.length - 1, idx));
+      const derived = YEARS[clamped];
+      if (derived !== activeYear) setActiveYear(derived);
     });
-    return () => unsubscribe();
+    return unsub;
   }, [activeYear, x, setActiveYear]);
 
-  const scrollToYear = (year: number) => {
-    const index = year - START_YEAR;
-    const targetX = -index * ITEM_WIDTH;
-    animate(x, targetX, {
+  const scrollTo = (year: number) => {
+    animate(x, -(year - START_YEAR) * ITEM_W, {
       type: "spring",
-      stiffness: 280,
-      damping: 28,
-      mass: 1,
+      stiffness: 300,
+      damping: 30,
+      mass: 0.9,
     });
   };
 
   return (
-    <div className="w-full mx-auto relative">
-      {/* Subtle DRAG HINT — fades in on first render */}
-      <div className="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.25em] text-foreground/25 font-mono select-none pointer-events-none">
-        drag to navigate
+    <div className="w-full relative select-none">
+
+      {/* ── Drag hint ── */}
+      <div
+        className="absolute -top-5 left-1/2 -translate-x-1/2 pointer-events-none"
+        style={{ color: "var(--fog)", fontFamily: "var(--font-mono)", fontSize: 9, letterSpacing: "0.18em" }}
+      >
+        DRAG · NAVIGATE
       </div>
 
-      {/* Timeline rail — pure, no glass panel */}
-      <div className="relative">
-        {/* Top divider */}
-        <div className="w-full h-px bg-border/60" />
+      {/* ── Top edge ── */}
+      <div className="sep-line" />
 
-        {/* The Draggable Track */}
+      {/* ── Track ── */}
+      <div
+        ref={containerRef}
+        className="relative overflow-hidden touch-none"
+        style={{ cursor: "grab" }}
+      >
+        {/* Left fade */}
         <div
-          ref={containerRef}
-          className="relative w-full overflow-hidden touch-none"
+          className="absolute left-0 top-0 bottom-0 w-28 z-10 pointer-events-none"
+          style={{ background: "linear-gradient(to right, var(--void), transparent)" }}
+        />
+        {/* Right fade */}
+        <div
+          className="absolute right-0 top-0 bottom-0 w-28 z-10 pointer-events-none"
+          style={{ background: "linear-gradient(to left, var(--void), transparent)" }}
+        />
+
+        <motion.div
+          className="flex items-end w-max"
+          style={{
+            x,
+            paddingLeft:  `calc(50% - ${ITEM_W / 2}px)`,
+            paddingRight: `calc(50% - ${ITEM_W / 2}px)`,
+          }}
+          drag="x"
+          dragConstraints={{ left: -(YEARS.length - 1) * ITEM_W, right: 0 }}
+          dragElastic={0.06}
+          dragTransition={{
+            power: 0.18,
+            timeConstant: 210,
+            modifyTarget: (t) => Math.round(t / ITEM_W) * ITEM_W,
+          }}
         >
-          {/* Left/right edge fade masks */}
-          <div className="absolute left-0 top-0 bottom-0 w-24 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
+          {YEARS.map((year) => {
+            const isActive = year === activeYear;
+            const dist     = Math.abs(year - activeYear);
+            const opacity  = isActive ? 1 : Math.max(0.12, 1 - dist * 0.16);
 
-          <motion.div
-            className="flex items-end w-max"
-            style={{
-              x,
-              paddingLeft: `calc(50% - ${ITEM_WIDTH / 2}px)`,
-              paddingRight: `calc(50% - ${ITEM_WIDTH / 2}px)`,
-            }}
-            drag="x"
-            dragConstraints={{
-              left: -(YEARS.length - 1) * ITEM_WIDTH,
-              right: 0,
-            }}
-            dragElastic={0.08}
-            dragTransition={{
-              power: 0.2,
-              timeConstant: 220,
-              modifyTarget: (target) => Math.round(target / ITEM_WIDTH) * ITEM_WIDTH,
-            }}
-          >
-            {YEARS.map((year) => {
-              const isActive = year === activeYear;
-              const distance = Math.abs(year - activeYear);
-              const opacity = isActive ? 1 : Math.max(0.15, 1 - distance * 0.18);
+            return (
+              <div
+                key={year}
+                style={{ width: ITEM_W }}
+                className="shrink-0 flex flex-col items-center py-4 pt-5 cursor-pointer group/yr"
+                onClick={() => scrollTo(year)}
+              >
+                {/* Tick above */}
+                <motion.div
+                  animate={{ scaleY: isActive ? 1 : 0, opacity: isActive ? 1 : 0 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 26 }}
+                  className="mb-2 w-px h-3 origin-top"
+                  style={{ background: "var(--gold)", boxShadow: "var(--gold-glow)" }}
+                />
 
-              return (
-                <div
-                  key={year}
-                  style={{ width: ITEM_WIDTH }}
-                  className="shrink-0 flex flex-col items-center pb-4 pt-5 cursor-pointer select-none group/yr"
-                  onClick={() => scrollToYear(year)}
+                {/* Year label */}
+                <span
+                  className={cn(
+                    "transition-all duration-300 block",
+                    isActive ? "" : "group-hover/yr:opacity-80"
+                  )}
+                  style={{
+                    opacity,
+                    fontFamily: "var(--font-mono)",
+                    fontSize: isActive ? 15 : 13,
+                    fontWeight: isActive ? 500 : 400,
+                    letterSpacing: "0.08em",
+                    color: isActive ? "var(--gold)" : "var(--smoke)",
+                    textShadow: isActive ? "var(--gold-text)" : "none",
+                  }}
                 >
-                  <span
-                    className={cn(
-                      "font-mono text-sm tracking-widest transition-all duration-400 block",
-                      isActive
-                        ? "text-primary font-semibold text-base"
-                        : "text-foreground/60 group-hover/yr:text-foreground/90 font-normal"
-                    )}
-                    style={{ opacity }}
-                  >
-                    {year}
-                  </span>
+                  {year}
+                </span>
+              </div>
+            );
+          })}
+        </motion.div>
+      </div>
 
-                  {/* Active tick mark */}
-                  <motion.div
-                    animate={{
-                      scaleY: isActive ? 1 : 0,
-                      opacity: isActive ? 1 : 0,
-                    }}
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                    className="mt-2 w-px h-3 bg-primary origin-bottom"
-                  />
-                </div>
-              );
-            })}
-          </motion.div>
-        </div>
-
-        {/* Bottom divider — with golden center pip */}
-        <div className="relative w-full h-px bg-border/60">
-          <div className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(163,124,75,0.6)]" />
-        </div>
+      {/* ── Bottom edge — golden center pip ── */}
+      <div className="relative sep-line">
+        <div
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full anim-glow"
+          style={{ background: "var(--gold)" }}
+        />
       </div>
     </div>
   );
