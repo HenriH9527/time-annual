@@ -1,7 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
-
 interface YearRing3DProps {
   year: number;
   startYear?: number;
@@ -23,17 +21,17 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
   const now = new Date();
   const currentYear = now.getFullYear();
 
-  const yearProgress = useMemo(() => {
+  const yearProgress = (() => {
     if (year < currentYear) return 1;
     if (year > currentYear) return 0;
     const daysInYear = isLeapYear(year) ? 366 : 365;
     const dayOfYear = getDayOfYear(now);
     return dayOfYear / daysInYear;
-  }, [year, currentYear]);
+  })();
 
-  const decadeProgress = useMemo(() => {
+  const decadeProgress = (() => {
     return Math.min(1, Math.max(0, (year - startYear) / (endYear - startYear)));
-  }, [year, startYear, endYear]);
+  })();
 
   // SVG ring dimensions
   const SIZE = 280;
@@ -44,28 +42,6 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
   const TICK_R_OUT = 124;
   const TICK_R_IN_MAJOR = 116;
   const TICK_R_IN_MINOR = 119;
-
-  // Arc path helper (SVG arc from -90deg)
-  function arcPath(r: number, progress: number, cx: number, cy: number): string {
-    if (progress <= 0) return "";
-    if (progress >= 1) {
-      // Full circle as two arcs
-      return [
-        `M ${cx} ${cy - r}`,
-        `A ${r} ${r} 0 0 1 ${cx} ${cy + r}`,
-        `A ${r} ${r} 0 0 1 ${cx} ${cy - r}`,
-        "Z",
-      ].join(" ");
-    }
-    const angle = progress * 2 * Math.PI - Math.PI / 2;
-    const x = cx + r * Math.cos(angle);
-    const y = cy + r * Math.sin(angle);
-    const largeArc = progress > 0.5 ? 1 : 0;
-    return [
-      `M ${cx} ${cy - r}`,
-      `A ${r} ${r} 0 ${largeArc} 1 ${x.toFixed(3)} ${y.toFixed(3)}`,
-    ].join(" ");
-  }
 
   // Ring stroke path (annular sector)
   function ringStrokePath(r: number, progress: number, cx: number, cy: number) {
@@ -124,8 +100,8 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
             className="absolute rounded-full"
             style={{
               inset: -14,
-              border: "1px solid rgba(232,160,69,0.18)",
-              boxShadow: "0 0 0 0.5px rgba(232,160,69,0.06) inset",
+              border: "1px solid var(--ring-outer-border)",
+              boxShadow: "0 0 0 0.5px var(--ring-outer-inset) inset",
             }}
           />
           {/* Dot on ring 1 */}
@@ -152,7 +128,7 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
             className="absolute rounded-full"
             style={{
               inset: -26,
-              border: "1px solid rgba(232,160,69,0.09)",
+              border: "1px solid var(--ring-mid-border)",
             }}
           />
           <div
@@ -160,8 +136,8 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
             style={{
               width: 4,
               height: 4,
-              background: "rgba(79,214,200,0.8)",
-              boxShadow: "0 0 8px rgba(79,214,200,0.6)",
+              background: "var(--ice)",
+              boxShadow: "0 0 8px var(--ring-ice-drop)",
               top: "50%",
               right: -28,
               transform: "translateY(-50%)",
@@ -178,7 +154,7 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
             className="absolute rounded-full"
             style={{
               inset: -40,
-              border: "1px solid rgba(255,255,255,0.04)",
+              border: "1px solid var(--ring-far-border)",
             }}
           />
         </div>
@@ -190,32 +166,32 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
         height={SIZE}
         viewBox={`0 0 ${SIZE} ${SIZE}`}
         className="relative z-10"
-        style={{ filter: "drop-shadow(0 0 24px rgba(0,0,0,0.8))" }}
+        style={{ filter: "var(--ring-shadow)" }}
       >
         <defs>
           {/* Radial gradient for center sphere */}
           <radialGradient id="sphereGrad" cx="42%" cy="38%" r="60%">
-            <stop offset="0%" stopColor="#2a2a38" />
-            <stop offset="60%" stopColor="#111118" />
-            <stop offset="100%" stopColor="#050507" />
+            <stop offset="0%" stopColor="var(--mist)" />
+            <stop offset="60%" stopColor="var(--card)" />
+            <stop offset="100%" stopColor="var(--background)" />
           </radialGradient>
 
           {/* Gold gradient for progress arc */}
           <linearGradient id="goldArc" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#f5b860" />
-            <stop offset="100%" stopColor="#c87820" />
+            <stop offset="0%" stopColor="var(--gold-bright)" />
+            <stop offset="100%" stopColor="var(--gold-muted)" />
           </linearGradient>
 
           {/* Ice gradient for decade ring */}
           <linearGradient id="iceArc" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#4fd6c8" />
-            <stop offset="100%" stopColor="#1a8a80" />
+            <stop offset="0%" stopColor="var(--ice)" />
+            <stop offset="100%" stopColor="var(--fog)" />
           </linearGradient>
 
           {/* Track ring gradient */}
           <radialGradient id="trackGrad" cx="50%" cy="50%" r="50%">
             <stop offset="72%" stopColor="transparent" />
-            <stop offset="100%" stopColor="rgba(255,255,255,0.015)" />
+            <stop offset="100%" stopColor="var(--glass-bg-end)" />
           </radialGradient>
 
           {/* Clip for annular rings */}
@@ -240,7 +216,7 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
         <circle
           cx={CX} cy={CY} r={OUTER_R - 8}
           fill="none"
-          stroke="rgba(255,255,255,0.04)"
+          stroke="var(--ring-track-outer)"
           strokeWidth={16}
         />
 
@@ -248,7 +224,7 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
         <circle
           cx={CX} cy={CY} r={INNER_R - 6}
           fill="none"
-          stroke="rgba(255,255,255,0.025)"
+          stroke="var(--ring-track-inner)"
           strokeWidth={12}
         />
 
@@ -261,7 +237,7 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
             strokeWidth={16}
             strokeLinecap="round"
             style={{
-              filter: "drop-shadow(0 0 6px rgba(232,160,69,0.7))",
+              filter: "drop-shadow(0 0 6px var(--ring-gold-drop))",
             }}
           />
         )}
@@ -275,7 +251,7 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
             strokeWidth={12}
             strokeLinecap="round"
             style={{
-              filter: "drop-shadow(0 0 4px rgba(79,214,200,0.5))",
+              filter: "drop-shadow(0 0 4px var(--ring-ice-drop))",
             }}
           />
         )}
@@ -286,7 +262,7 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
             key={i}
             x1={t.x1} y1={t.y1}
             x2={t.x2} y2={t.y2}
-            stroke="rgba(255,255,255,0.22)"
+            stroke="var(--ring-tick-major)"
             strokeWidth={1.5}
             strokeLinecap="round"
           />
@@ -299,7 +275,7 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
               key={i}
               x1={t.x1} y1={t.y1}
               x2={t.x2} y2={t.y2}
-              stroke="rgba(255,255,255,0.07)"
+              stroke="var(--ring-tick-minor)"
               strokeWidth={0.8}
               strokeLinecap="round"
             />
@@ -313,7 +289,7 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
             cy={yearRing.endY}
             r={4}
             fill="var(--gold-bright, #f5b860)"
-            style={{ filter: "drop-shadow(0 0 5px rgba(232,160,69,0.9))" }}
+            style={{ filter: "drop-shadow(0 0 5px var(--ring-year-drop))" }}
           />
         )}
 
@@ -324,12 +300,12 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
           y={CY - 14}
           textAnchor="middle"
           dominantBaseline="middle"
-          fill="#dcdce8"
+          fill="var(--bone)"
           fontSize="36"
           fontFamily="var(--font-display, 'Space Grotesk'), sans-serif"
           fontWeight="700"
           letterSpacing="-2"
-          style={{ filter: "drop-shadow(0 0 8px rgba(0,0,0,0.8))" }}
+          style={{ filter: "drop-shadow(0 0 8px var(--ring-center-drop))" }}
         >
           {year}
         </text>
@@ -341,11 +317,11 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
             y={CY + 20}
             textAnchor="middle"
             dominantBaseline="middle"
-            fill="#e8a045"
+            fill="var(--gold)"
             fontSize="15"
             fontFamily="var(--font-mono, 'JetBrains Mono'), monospace"
             fontWeight="400"
-            style={{ filter: "drop-shadow(0 0 6px rgba(232,160,69,0.6))" }}
+            style={{ filter: "drop-shadow(0 0 6px var(--ring-gold-drop))" }}
           >
             {percentDisplay}%
           </text>
@@ -355,7 +331,7 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
             y={CY + 20}
             textAnchor="middle"
             dominantBaseline="middle"
-            fill={year < currentYear ? "rgba(184,184,204,0.5)" : "rgba(79,214,200,0.6)"}
+            fill={year < currentYear ? "var(--ring-year-past)" : "var(--ring-year-future)"}
             fontSize="11"
             fontFamily="var(--font-mono, 'JetBrains Mono'), monospace"
             letterSpacing="2"
@@ -368,7 +344,7 @@ export function YearRing3D({ year, startYear = 1990, endYear = 2026 }: YearRing3
         <line
           x1={CX - 18} y1={CY + 5}
           x2={CX + 18} y2={CY + 5}
-          stroke="rgba(232,160,69,0.25)"
+          stroke="var(--ring-outline)"
           strokeWidth={0.75}
         />
       </svg>

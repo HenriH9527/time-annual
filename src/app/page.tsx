@@ -1,5 +1,4 @@
 import { Navbar } from "@/components/navbar";
-import { Timeline } from "@/components/timeline";
 import { YearSlideshow } from "@/components/year-slideshow";
 
 export default function Home() {
@@ -24,100 +23,17 @@ export default function Home() {
       <Navbar />
 
       <main className="flex-1 flex flex-col relative z-10" style={{ paddingTop: 96 }}>
-
-        {/* ═══════════════════════════════════════════════════
-            HERO SECTION
-        ═══════════════════════════════════════════════════ */}
-        <section className="px-6 sm:px-10 lg:px-16 pt-12 pb-10">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col gap-2">
-
-              {/* Eyebrow */}
-              <div
-                className="fade-up delay-1"
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 10,
-                  letterSpacing: "0.22em",
-                  textTransform: "uppercase",
-                  color: "var(--gold)",
-                  opacity: 0.85,
-                }}
-              >
-                Time Annual · 时间年轮
-              </div>
-
-              {/* Headline */}
-              <h1
-                className="fade-up delay-2"
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontSize: "clamp(2.6rem, 6vw, 5rem)",
-                  fontWeight: 700,
-                  letterSpacing: "-0.04em",
-                  lineHeight: 0.96,
-                  color: "var(--bone)",
-                }}
-              >
-                你的时光
-                <br />
-                <span
-                  style={{
-                    color: "var(--gold)",
-                    textShadow: "var(--gold-text)",
-                  }}
-                >
-                  博物馆
-                </span>
-              </h1>
-
-              {/* Subhead */}
-              <p
-                className="fade-up delay-3"
-                style={{
-                  fontFamily: "var(--font-sans)",
-                  fontSize: 14,
-                  lineHeight: 1.65,
-                  color: "var(--fog)",
-                  maxWidth: 380,
-                  marginTop: 12,
-                }}
-              >
-                每一年都是一个展厅。拖动时间轴，走进属于你的记忆长廊。
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* ═══════════════════════════════════════════════════
-            TIMELINE RAIL
-        ═══════════════════════════════════════════════════ */}
-        <section
-          className="fade-up delay-4"
-          style={{ marginBottom: 0 }}
-        >
-          <Timeline />
-        </section>
-
-        {/* ═══════════════════════════════════════════════════
-            YEAR CONTENT
-        ═══════════════════════════════════════════════════ */}
-        <section
-          className="px-6 sm:px-10 lg:px-16 py-14 fade-up delay-5"
-        >
+        <section className="px-6 sm:px-10 lg:px-16 py-8 sm:py-10 fade-up delay-2">
           <div className="max-w-7xl mx-auto">
             <YearSlideshow />
           </div>
         </section>
 
-        {/* ═══════════════════════════════════════════════════
-            FOOTER
-        ═══════════════════════════════════════════════════ */}
         <footer
           className="px-6 sm:px-10 lg:px-16 py-8"
           style={{ borderTop: "1px solid var(--ember)" }}
         >
-          <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="max-w-7xl mx-auto flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <span
               style={{
                 fontFamily: "var(--font-mono)",
@@ -136,7 +52,7 @@ export default function Home() {
                 color: "var(--mist)",
               }}
             >
-              1990 — 2026
+              TIMELINE CURATION · 1990 — 2026
             </span>
           </div>
         </footer>

@@ -27,7 +27,101 @@
 }
 
 :root {
-  /* Void palette */
+  color-scheme: light;
+
+  /* Day palette */
+  --void:     #f6f0e6;
+  --obsidian: #f9f5ef;
+  --carbon:   #fffaf2;
+  --ash:      #f1e8dc;
+  --ember:    #d8c8b1;
+  --mist:     #b39e84;
+  --fog:      #8e7a61;
+  --smoke:    #655646;
+  --ghost:    #43372b;
+  --bone:     #211913;
+
+  /* Amber — the single accent */
+  --gold:        #c9852e;
+  --gold-bright: #e3a54f;
+  --gold-muted:  #8a5a1f;
+  --gold-trace:  rgba(201,133,46,0.10);
+  --gold-halo:   rgba(201,133,46,0.22);
+  --gold-glow:   0 0 18px rgba(201,133,46,0.22), 0 0 44px rgba(201,133,46,0.10);
+  --gold-text:   0 0 10px rgba(201,133,46,0.22);
+
+  /* Ice accent — rare counterpoint */
+  --ice:       #2da99d;
+  --ice-trace: rgba(45,169,157,0.08);
+
+  /* Surface effects */
+  --glass-bg-start: rgba(255,255,255,0.60);
+  --glass-bg-end: rgba(255,255,255,0.24);
+  --glass-border: rgba(67,55,43,0.08);
+  --glass-highlight-strong: rgba(255,255,255,0.88);
+  --glass-highlight-soft: rgba(255,255,255,0.24);
+  --glass-gold-start: rgba(201,133,46,0.14);
+  --glass-gold-end: rgba(201,133,46,0.05);
+  --glass-gold-border: rgba(201,133,46,0.24);
+  --grid-line: rgba(67,55,43,0.05);
+  --ambient-top-start: rgba(201,133,46,0.14);
+  --ambient-top-mid: rgba(201,133,46,0.05);
+  --scanline-mid: rgba(201,133,46,0.04);
+  --navbar-bg: rgba(246,240,230,0.82);
+  --navbar-mobile-bg: rgba(249,245,239,0.96);
+  --ring-shadow: drop-shadow(0 0 18px rgba(255,248,238,0.72));
+  --ring-outer-border: rgba(201,133,46,0.18);
+  --ring-outer-inset: rgba(201,133,46,0.08);
+  --ring-mid-border: rgba(201,133,46,0.11);
+  --ring-far-border: rgba(67,55,43,0.08);
+  --ring-track-outer: rgba(67,55,43,0.09);
+  --ring-track-inner: rgba(67,55,43,0.06);
+  --ring-tick-major: rgba(67,55,43,0.24);
+  --ring-tick-minor: rgba(67,55,43,0.12);
+  --ring-gold-drop: rgba(201,133,46,0.42);
+  --ring-ice-drop: rgba(45,169,157,0.28);
+  --ring-center-drop: rgba(67,55,43,0.18);
+  --ring-year-drop: rgba(201,133,46,0.36);
+  --ring-year-past: rgba(67,55,43,0.42);
+  --ring-year-future: rgba(45,169,157,0.40);
+  --ring-outline: rgba(201,133,46,0.22);
+
+  /* Shadcn token mapping */
+  --background:         var(--void);
+  --foreground:         var(--ghost);
+  --card:               var(--carbon);
+  --card-foreground:    var(--bone);
+  --popover:            var(--carbon);
+  --popover-foreground: var(--bone);
+  --primary:            var(--gold);
+  --primary-foreground: #fffaf2;
+  --secondary:          var(--ash);
+  --secondary-foreground: var(--ghost);
+  --muted:              var(--ash);
+  --muted-foreground:   var(--fog);
+  --accent:             rgba(201,133,46,0.08);
+  --accent-foreground:  var(--bone);
+  --border:             var(--ember);
+  --input:              var(--ember);
+  --ring:               var(--gold);
+  --destructive:        #cc4444;
+  --destructive-foreground: #ffffff;
+  --radius:             0.25rem;
+
+  --sidebar:                  var(--obsidian);
+  --sidebar-foreground:       var(--ghost);
+  --sidebar-primary:          var(--gold);
+  --sidebar-primary-foreground: #fffaf2;
+  --sidebar-accent:           var(--ash);
+  --sidebar-accent-foreground: var(--bone);
+  --sidebar-border:           var(--ember);
+  --sidebar-ring:             var(--gold);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Night palette */
   --void:     #050507;
   --obsidian: #0b0b0f;
   --carbon:   #111116;
@@ -39,7 +133,6 @@
   --ghost:    #b8b8cc;
   --bone:     #dcdce8;
 
-  /* Amber — the single accent */
   --gold:        #e8a045;
   --gold-bright: #f5b860;
   --gold-muted:  #9c6820;
@@ -48,11 +141,40 @@
   --gold-glow:   0 0 20px rgba(232,160,69,0.45), 0 0 60px rgba(232,160,69,0.15);
   --gold-text:   0 0 12px rgba(232,160,69,0.6);
 
-  /* Ice accent — rare counterpoint */
   --ice:       #4fd6c8;
   --ice-trace: rgba(79,214,200,0.06);
 
-  /* Shadcn token mapping */
+  --glass-bg-start: rgba(255,255,255,0.032);
+  --glass-bg-end: rgba(255,255,255,0.010);
+  --glass-border: rgba(255,255,255,0.06);
+  --glass-highlight-strong: rgba(255,255,255,0.10);
+  --glass-highlight-soft: rgba(255,255,255,0.04);
+  --glass-gold-start: rgba(232,160,69,0.07);
+  --glass-gold-end: rgba(232,160,69,0.02);
+  --glass-gold-border: rgba(232,160,69,0.16);
+  --grid-line: rgba(255,255,255,0.013);
+  --ambient-top-start: rgba(232,160,69,0.05);
+  --ambient-top-mid: rgba(232,160,69,0.02);
+  --scanline-mid: rgba(232,160,69,0.015);
+  --navbar-bg: rgba(5,5,7,0.88);
+  --navbar-mobile-bg: rgba(5,5,7,0.96);
+  --ring-shadow: drop-shadow(0 0 24px rgba(0,0,0,0.8));
+  --ring-outer-border: rgba(232,160,69,0.18);
+  --ring-outer-inset: rgba(232,160,69,0.06);
+  --ring-mid-border: rgba(232,160,69,0.09);
+  --ring-far-border: rgba(255,255,255,0.04);
+  --ring-track-outer: rgba(255,255,255,0.04);
+  --ring-track-inner: rgba(255,255,255,0.025);
+  --ring-tick-major: rgba(255,255,255,0.22);
+  --ring-tick-minor: rgba(255,255,255,0.07);
+  --ring-gold-drop: rgba(232,160,69,0.7);
+  --ring-ice-drop: rgba(79,214,200,0.5);
+  --ring-center-drop: rgba(0,0,0,0.8);
+  --ring-year-drop: rgba(232,160,69,0.6);
+  --ring-year-past: rgba(184,184,204,0.5);
+  --ring-year-future: rgba(79,214,200,0.6);
+  --ring-outline: rgba(232,160,69,0.25);
+
   --background:         var(--void);
   --foreground:         var(--ghost);
   --card:               var(--carbon);
@@ -70,10 +192,6 @@
   --border:             var(--ember);
   --input:              var(--ember);
   --ring:               var(--gold);
-  --destructive:        #cc4444;
-  --destructive-foreground: #ffffff;
-  --radius:             0.25rem;
-
   --sidebar:                  var(--obsidian);
   --sidebar-foreground:       var(--ghost);
   --sidebar-primary:          var(--gold);
@@ -103,6 +221,23 @@
     @apply bg-background text-foreground;
     font-family: var(--font-sans), 'DM Sans', system-ui, sans-serif;
     overflow-x: hidden;
+  }
+
+  body,
+  body::before,
+  body * ,
+  body *::before,
+  body *::after {
+    transition:
+      background-color 560ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 560ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 560ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 560ms cubic-bezier(0.22, 1, 0.36, 1),
+      fill 560ms cubic-bezier(0.22, 1, 0.36, 1),
+      stroke 560ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 560ms cubic-bezier(0.22, 1, 0.36, 1),
+      backdrop-filter 560ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
@@ -172,10 +307,10 @@ body::before {
 .glass {
   background: linear-gradient(
     140deg,
-    rgba(255,255,255,0.032) 0%,
-    rgba(255,255,255,0.010) 100%
+    var(--glass-bg-start) 0%,
+    var(--glass-bg-end) 100%
   );
-  border: 1px solid rgba(255,255,255,0.06);
+  border: 1px solid var(--glass-border);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   position: relative;
@@ -189,8 +324,8 @@ body::before {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255,255,255,0.10) 40%,
-    rgba(255,255,255,0.04) 70%,
+    var(--glass-highlight-strong) 40%,
+    var(--glass-highlight-soft) 70%,
     transparent
   );
   pointer-events: none;
@@ -199,10 +334,10 @@ body::before {
 .glass-gold {
   background: linear-gradient(
     140deg,
-    rgba(232,160,69,0.07) 0%,
-    rgba(232,160,69,0.02) 100%
+    var(--glass-gold-start) 0%,
+    var(--glass-gold-end) 100%
   );
-  border: 1px solid rgba(232,160,69,0.16);
+  border: 1px solid var(--glass-gold-border);
   position: relative;
   overflow: hidden;
 }
@@ -292,8 +427,8 @@ body::before {
 ───────────────────────────────────────────────────────────────────────────── */
 .grid-bg {
   background-image:
-    linear-gradient(rgba(255,255,255,0.013) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.013) 1px, transparent 1px);
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 72px 72px;
 }
 
@@ -309,8 +444,8 @@ body::before {
   height: 700px;
   background: radial-gradient(
     ellipse at center,
-    rgba(232,160,69,0.05) 0%,
-    rgba(232,160,69,0.02) 35%,
+    var(--ambient-top-start) 0%,
+    var(--ambient-top-mid) 35%,
     transparent 65%
   );
   pointer-events: none;
@@ -346,7 +481,7 @@ body::before {
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(232,160,69,0.015) 50%,
+    var(--scanline-mid) 50%,
     transparent 100%
   );
   animation: scanMove 10s linear infinite;

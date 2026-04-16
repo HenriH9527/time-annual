@@ -3,10 +3,111 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { Menu, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
+
+function ThemeToggle({
+  theme,
+  onToggle,
+  compact = false,
+}: {
+  theme?: string;
+  onToggle: () => void;
+  compact?: boolean;
+}) {
+  const isLight = theme === "light";
+
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className={`group relative inline-flex overflow-hidden border border-[var(--ember)] transition-all duration-500 hover:border-[var(--gold)] ${
+        compact ? "h-8 w-8 items-center justify-center rounded-full p-[3px]" : "h-8 w-[56px] items-center rounded-full p-[3px]"
+      }`}
+      style={{
+        background: "linear-gradient(180deg, var(--glass-bg-start), var(--glass-bg-end))",
+        backdropFilter: "blur(18px)",
+        WebkitBackdropFilter: "blur(18px)",
+        boxShadow: compact
+          ? "0 4px 14px var(--gold-trace), 0 0 0 1px rgba(255,255,255,0.03) inset"
+          : "0 6px 18px var(--gold-trace), 0 0 0 1px rgba(255,255,255,0.03) inset",
+      }}
+      aria-label={isLight ? "切换到夜间主题" : "切换到白天主题"}
+      title={isLight ? "切换到夜间主题" : "切换到白天主题"}
+    >
+      <span
+        className="pointer-events-none absolute inset-0 opacity-60"
+        style={{
+          background: isLight
+            ? "radial-gradient(circle at 74% 50%, var(--gold-halo), transparent 38%)"
+            : "radial-gradient(circle at 26% 50%, var(--gold-halo), transparent 38%)",
+        }}
+      />
+      <span
+        className="pointer-events-none absolute inset-x-1 top-0 h-px opacity-70"
+        style={{
+          background: "linear-gradient(90deg, transparent, var(--glass-highlight-strong), transparent)",
+        }}
+      />
+      {!compact ? (
+        <>
+          <span
+            className={`absolute top-[3px] h-[26px] w-[26px] rounded-full transition-all duration-500 ${
+              isLight ? "left-[calc(100%-1.8125rem)]" : "left-[3px]"
+            }`}
+            style={{
+              background: isLight
+                ? "linear-gradient(145deg, #fff7e8, var(--gold-bright))"
+                : "linear-gradient(145deg, var(--gold-bright), var(--gold))",
+              boxShadow: isLight
+                ? "0 0 16px var(--gold-halo), 0 1px 0 rgba(255,255,255,0.55) inset"
+                : "0 0 16px var(--gold-halo), 0 1px 0 rgba(255,255,255,0.18) inset",
+            }}
+          />
+          <span className="relative z-10 flex w-full items-center justify-between px-[3px]">
+            <span
+              className={`flex h-[26px] w-[26px] items-center justify-center rounded-full transition-all duration-500 ${
+                isLight ? "scale-[0.82] opacity-40" : "scale-100 opacity-100"
+              }`}
+              style={{
+                color: isLight ? "var(--fog)" : "var(--primary-foreground)",
+                background: isLight ? "transparent" : "rgba(255,255,255,0.06)",
+              }}
+            >
+              <Moon size={11} strokeWidth={2.1} />
+            </span>
+            <span
+              className={`flex h-[26px] w-[26px] items-center justify-center rounded-full transition-all duration-500 ${
+                isLight ? "scale-100 opacity-100" : "scale-[0.82] opacity-40"
+              }`}
+              style={{
+                color: isLight ? "var(--primary-foreground)" : "var(--fog)",
+                background: isLight ? "rgba(255,255,255,0.28)" : "transparent",
+              }}
+            >
+              <Sun size={11} strokeWidth={2.1} />
+            </span>
+          </span>
+        </>
+      ) : (
+        <span
+          className="relative z-10 flex h-full w-full items-center justify-center rounded-full transition-all duration-500"
+          style={{
+            background: isLight
+              ? "linear-gradient(145deg, rgba(255,255,255,0.45), var(--gold-trace))"
+              : "linear-gradient(145deg, var(--gold-trace), transparent)",
+            color: "var(--gold)",
+            boxShadow: "0 0 0 1px var(--glass-gold-border) inset, 0 1px 0 rgba(255,255,255,0.1) inset",
+          }}
+        >
+          {isLight ? <Sun size={12} strokeWidth={2.1} /> : <Moon size={12} strokeWidth={2.1} />}
+        </span>
+      )}
+    </button>
+  );
+}
 
 export function Navbar() {
-  const { setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -16,19 +117,23 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const activeTheme = resolvedTheme;
+  const toggleTheme = () => setTheme(activeTheme === "light" ? "dark" : "light");
+
   const navLinks = [
-    { label: "回忆博物馆", href: "#museum" },
-    { label: "树洞留言板", href: "#treehole" },
-    { label: "会客厅",     href: "#lounge"   },
+    { label: "焦点展区", href: "#showcase" },
+    { label: "时间轴", href: "#chronicle" },
+    { label: "内容块", href: "#collections" },
   ];
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "border-b border-[var(--ember)] bg-[rgba(5,5,7,0.88)] backdrop-blur-xl py-3"
+          ? "border-b border-[var(--ember)] backdrop-blur-xl py-3"
           : "bg-transparent py-5"
       }`}
+      style={scrolled ? { background: "var(--navbar-bg)" } : undefined}
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between">
 
@@ -90,25 +195,7 @@ export function Navbar() {
 
         {/* ── Right controls ── */}
         <div className="hidden md:flex items-center gap-4">
-          {/* Theme toggle */}
-          <button
-            onClick={() => setTheme("light")}
-            className="font-label text-[var(--fog)] hover:text-[var(--gold)] transition-colors duration-200"
-            style={{ fontSize: 9 }}
-            title="切换主题"
-          >
-            LIGHT
-          </button>
-          <div className="w-px h-3 bg-[var(--ember)]" />
-          <button
-            onClick={() => setTheme("dark")}
-            className="font-label text-[var(--fog)] hover:text-[var(--gold)] transition-colors duration-200"
-            style={{ fontSize: 9 }}
-            title="切换主题"
-          >
-            DARK
-          </button>
-
+          <ThemeToggle theme={activeTheme} onToggle={toggleTheme} />
           <div className="w-px h-3 bg-[var(--ember)]" />
 
           {/* CTA */}
@@ -139,7 +226,7 @@ export function Navbar() {
         className={`md:hidden overflow-hidden transition-all duration-400 ${
           mobileOpen ? "max-h-60 border-b border-[var(--ember)]" : "max-h-0"
         }`}
-        style={{ background: "rgba(5,5,7,0.96)", backdropFilter: "blur(20px)" }}
+        style={{ background: "var(--navbar-mobile-bg)", backdropFilter: "blur(20px)" }}
       >
         <nav className="flex flex-col gap-1 px-6 py-4">
           {navLinks.map((l) => (
@@ -153,6 +240,9 @@ export function Navbar() {
               {l.label}
             </Link>
           ))}
+          <div className="pt-3 flex justify-end">
+            <ThemeToggle theme={activeTheme} onToggle={toggleTheme} compact />
+          </div>
         </nav>
       </div>
     </header>
